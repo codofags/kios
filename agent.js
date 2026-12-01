@@ -1,3 +1,6 @@
+// =========================================================
+// ?? ß≠ß∞ß¨ß°ß≠ßæßØßΩß´ ß°ß§ß¶ßØß¥ "ß•ß¶ß•ß° ß±ß™ß∏ß∏ß°" °™ ß±ß≤ß¡ßÆß∞ß´ ß≤ß¶ß®ß™ßÆ (ß¢ß¶ß© ß∞ßπß¶ß≤ß¶ß•ß¶ß´)
+// =========================================================
 import { io as ioClient } from 'socket.io-client';
 import { Server as SocketIOServer } from 'socket.io';
 import express from 'express';
@@ -11,176 +14,33 @@ import util from 'util';
 import { fileURLToPath } from 'url';
 
 // =========================================================
-// üõ° –ó–ê–©–ò–¢–ê –û–¢ –ü–ê–î–ï–ù–ò–ô (ANTI-CRASH GUARD)
+// ?? ß©ß°ßªß™ß¥ß° ß∞ß¥ ß±ß°ß•ß¶ßØß™ß´ (ANTI-CRASH GUARD)
 // =========================================================
 process.on('uncaughtException', (err) => {
-  console.error('üí• [–ü–ï–†–ï–•–í–ê–ß–ï–ù–ê –û–®–ò–ë–ö–ê]:', err.message);
+  console.error('?? [ß±ß¶ß≤ß¶ß∑ß£ß°ßπß¶ßØß° ß∞ß∫ß™ß¢ß¨ß°]:', err.message);
 });
 process.on('unhandledRejection', (reason) => {
-  console.error('üí• [–ù–ï–û–ë–†–ê–ë–û–¢–ê–ù–ù–´–ô –ü–†–û–ú–ò–°]:', reason?.message || reason);
+  console.error('?? [ßØß¶ß∞ß¢ß≤ß°ß¢ß∞ß¥ß°ßØßØßΩß´ ß±ß≤ß∞ßÆß™ß≥]:', reason?.message || reason);
 });
 
-// =========================================================
-// ‚ö°Ô∏è –û–¢–ö–õ–Æ–ß–ï–ù–ò–ï –°–ü–Ø–©–ï–ì–û –†–ï–ñ–ò–ú–ê WINDOWS –ò USB
-// =========================================================
-function disableWindowsSleep() {
-  try {
-    exec('powercfg /change standby-timeout-ac 0', () => {});
-    exec('powercfg /change hibernate-timeout-ac 0', () => {});
-    exec('powercfg /change monitor-timeout-ac 0', () => {});
-    exec('powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba4d5a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0', () => {});
-    exec('powercfg /SETACTIVE SCHEME_CURRENT', () => {});
-    exec('w32tm /resync', () => {});
-    console.log('‚ö° [–ü–ò–¢–ê–ù–ò–ï] –°–ø—è—â–∏–π —Ä–µ–∂–∏–º Windows –∏ —ç–Ω–µ—Ä–≥–æ—Å–±–µ—Ä–µ–∂–µ–Ω–∏–µ USB –∑–∞–±–ª–æ–∫–∏—Ä–æ–≤–∞–Ω—ã!');
-  } catch (e) {}
-}
-disableWindowsSleep();
+// ß∞ß‰ß‹ß›ßßÈß÷ßﬂß⁄ß÷ ß„ß·ßÒßÎß÷ß‘ß‡ ß‚ß÷ßÿß⁄ßﬁß— Windows ß⁄ USB (ß“ß÷ßŸ ß„ß’ß”ß⁄ß‘ß— ß”ß‚ß÷ßﬁß÷ßﬂß⁄)
+try {
+  exec('powercfg /change standby-timeout-ac 0', () => {});
+  exec('powercfg /change hibernate-timeout-ac 0', () => {});
+  exec('powercfg /change monitor-timeout-ac 0', () => {});
+  exec('powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba4d5a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0', () => {});
+  exec('powercfg /SETACTIVE SCHEME_CURRENT', () => {});
+  console.log('? [ß±ß™ß¥ß°ßØß™ß¶] ß≥ß·ßÒßÎß⁄ß€ ß‚ß÷ßÿß⁄ßﬁ Windows ß⁄ ßÔßﬂß÷ß‚ß‘ß‡ß„ß“ß÷ß‚ß÷ßÿß÷ßﬂß⁄ß÷ USB ßŸß—ß“ß›ß‡ß‹ß⁄ß‚ß‡ß”ß—ßﬂßÌ!');
+} catch (e) {}
 
 // =========================================================
-// üíæ –ù–ê–î–Å–ñ–ù–´–ô –¢–†–ê–ù–ó–ê–ö–¶–ò–û–ù–ù–´–ô –î–í–ò–ñ–û–ö –•–†–ê–ù–ï–ù–ò–Ø (–ë–ï–ó C++ –ò –°–ë–û–ï–í)
+// ?? ßØß°ß≥ß¥ß≤ß∞ß´ß¨ß™ ß∞ß¢ß≠ß°ß¨ß° ß™ ß≠ß∞ß¨ß°ß≠ßæßØß∞ß§ß∞ GUI
 // =========================================================
-const executionDir = process.pkg 
-  ? path.dirname(process.execPath) 
-  : path.dirname(fileURLToPath(import.meta.url));
-
-const DB_FILE = path.join(executionDir, 'pizzeria_db.json');
-const DB_TMP_FILE = path.join(executionDir, 'pizzeria_db.tmp');
-
-class CrashResilientDB {
-  constructor() {
-    this.data = {
-      print_queue: [],
-      sber_transactions: []
-    };
-    this.init();
-  }
-
-  save() {
-    try {
-      const payload = JSON.stringify(this.data, null, 2);
-      const fd = fs.openSync(DB_TMP_FILE, 'w');
-      fs.writeSync(fd, payload, 0, 'utf8');
-      fs.fsyncSync(fd); // –°–±—Ä–∞—Å—ã–≤–∞–µ–º —Ñ–∏–∑–∏—á–µ—Å–∫–∏–π –±—É—Ñ–µ—Ä –¥–∏—Å–∫–∞
-      fs.closeSync(fd);
-      fs.renameSync(DB_TMP_FILE, DB_FILE); // –ê—Ç–æ–º–∞—Ä–Ω–∞—è –∑–∞–º–µ–Ω–∞ —Ñ–∞–π–ª–∞
-    } catch (e) {
-      console.error('üö® [DB] –û—à–∏–±–∫–∞ —Å–æ—Ö—Ä–∞–Ω–µ–Ω–∏—è –±–∞–∑—ã:', e.message);
-    }
-  }
-
-  init() {
-    try {
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf8');
-        this.data = JSON.parse(raw);
-        console.log(`üíæ [–ë–ê–ó–ê –î–ê–ù–ù–´–•] –ó–∞–≥—Ä—É–∂–µ–Ω–∞: ${DB_FILE}`);
-      } else {
-        this.save();
-        console.log(`üíæ [–ë–ê–ó–ê –î–ê–ù–ù–´–•] –°–æ–∑–¥–∞–Ω–∞ –Ω–æ–≤–∞—è –±–∞–∑–∞: ${DB_FILE}`);
-      }
-    } catch (e) {
-      console.warn('‚ö†Ô∏è [–ë–ê–ó–ê –î–ê–ù–ù–´–•] –û—à–∏–±–∫–∞ —á—Ç–µ–Ω–∏—è, —Å–æ–∑–¥–∞–µ–º –Ω–æ–≤—É—é:', e.message);
-      this.save();
-    }
-    this.recoverAfterCrash();
-  }
-
-  recoverAfterCrash() {
-    this.data.print_queue = this.data.print_queue.filter(q => !q.isEphemeral);
-    this.data.print_queue.forEach(q => {
-      if (q.status === 'printing') q.status = 'pending';
-    });
-    this.save();
-  }
-
-  addPrintTask(taskId, body, isEphemeral = false) {
-    this.data.print_queue = this.data.print_queue.filter(q => q.taskId !== taskId);
-    this.data.print_queue.push({
-      taskId,
-      body,
-      status: 'pending',
-      attempts: 0,
-      isEphemeral,
-      createdAt: new Date().toISOString()
-    });
-    if (!isEphemeral) this.save();
-  }
-
-  getNextPendingPrintTask() {
-    return this.data.print_queue.find(q => q.status === 'pending') || null;
-  }
-
-  markPrintSuccess(taskId) {
-    this.data.print_queue = this.data.print_queue.filter(q => q.taskId !== taskId);
-    this.save();
-  }
-
-  markPrintFailed(taskId, error) {
-    const task = this.data.print_queue.find(q => q.taskId === taskId);
-    if (task) {
-      task.status = 'stuck';
-      task.attempts += 1;
-      task.lastError = String(error);
-      this.save();
-    }
-  }
-
-  deletePrintTask(taskId) {
-    this.data.print_queue = this.data.print_queue.filter(q => q.taskId !== taskId);
-    this.save();
-  }
-
-  retryStuckPrintTasks() {
-    let count = 0;
-    this.data.print_queue.forEach(q => {
-      if (q.status === 'stuck') {
-        q.status = 'pending';
-        q.attempts = 0;
-        count++;
-      }
-    });
-    if (count > 0) this.save();
-    return count;
-  }
-
-  clearPrintQueue() {
-    this.data.print_queue = [];
-    this.save();
-  }
-
-  getPrintQueueCount() {
-    const pending = this.data.print_queue.filter(q => q.status === 'pending' && !q.isEphemeral).length;
-    const stuck = this.data.print_queue.filter(q => q.status === 'stuck' && !q.isEphemeral).length;
-    return { pending, stuck };
-  }
-
-  logSberTransaction(kioskId, amount, status, bankSlip = null, error = null) {
-    this.data.sber_transactions.push({
-      kioskId: String(kioskId),
-      amount: Number(amount),
-      status,
-      bankSlip,
-      error,
-      timestamp: new Date().toISOString()
-    });
-    if (this.data.sber_transactions.length > 500) this.data.sber_transactions.shift();
-    this.save();
-  }
-}
-
-const db = new CrashResilientDB();
-
-// ==========================================
-// ‚öôÔ∏è –ù–ê–°–¢–†–û–ô–ö–ò –û–ë–õ–ê–ö–ê –ò –õ–û–ö–ê–õ–¨–ù–û–ì–û GUI
-// ==========================================
-const CLOUD_SERVER_URL = 'https://quok.art';
+const CLOUD_SERVER_URL = process.env.CLOUD_SERVER_URL || 'https://quok.art';
 const SOCKET_PATH = '/pizza/socket.io'; 
 const LOCAL_GUI_PORT = 3030; 
 
-const ATOL_CONNECTION_TYPE = 'COM'; 
-const ATOL_KKT_IP = '192.168.1.91';
-const ATOL_KKT_PORT = '5555';
-const ATOL_COM_PORT = 'COM3';       
+const ATOL_COM_PORT = process.env.ATOL_PORT || 'COM3';       
 
 const app = express();
 const httpServer = createServer(app);
@@ -209,31 +69,36 @@ console.error = function(...args) {
 };
 
 console.log(`\n======================================================`);
-console.log(`ü§ñ –õ–û–ö–ê–õ–¨–ù–´–ô –ê–ì–ï–ù–¢ "–î–ï–î–ê –ü–ò–¶–¶–ê" –ó–ê–ü–£–°–ö–ê–ï–¢–°–Ø...`);
-console.log(`üåê –ü–æ–¥–∫–ª—é—á–µ–Ω–∏–µ –∫ –æ–±–ª–∞–∫—É: ${CLOUD_SERVER_URL}${SOCKET_PATH}`);
-console.log(`üñ® –ü–æ–¥–∫–ª—é—á–µ–Ω–∏–µ –ê–¢–û–õ: –†–µ–∂–∏–º ${ATOL_CONNECTION_TYPE} (–ü–æ—Ä—Ç: ${ATOL_COM_PORT})`);
-console.log(`üí≥ –ü–∏–Ω-–ø–∞–¥—ã –°–±–µ—Ä–±–∞–Ω–∫–∞: 5 –∏–∑–æ–ª–∏—Ä–æ–≤–∞–Ω–Ω—ã—Ö –ø–∞—Ä–∞–ª–ª–µ–ª—å–Ω—ã—Ö –æ—á–µ—Ä–µ–¥–µ–π`);
-console.log(`‚è∞ –°–º–µ–Ω—ã: 10:00 (–û—Ç–∫—Ä—ã—Ç–∏–µ) | 19:00 (–ó–∞–∫—Ä—ã—Ç–∏–µ) –ø–æ –≤—Ä–µ–º–µ–Ω–∏ –ú–°–ö`);
+console.log(`?? ß≠ß∞ß¨ß°ß≠ßæßØßΩß´ ß°ß§ß¶ßØß¥ "ß•ß¶ß•ß° ß±ß™ß∏ß∏ß°" (ß±ß≤ß¡ßÆß°ß¡ ß≥ß£ß¡ß©ßæ ß¢ß¶ß© ß∞ßπß¶ß≤ß¶ß•ß¶ß´)`);
+console.log(`?? ß±ß‡ß’ß‹ß›ßßÈß÷ßﬂß⁄ß÷ ß‹ ß‡ß“ß›ß—ß‹ßÂ: ${CLOUD_SERVER_URL}${SOCKET_PATH}`);
+console.log(`?? ß±ß‡ß’ß‹ß›ßßÈß÷ßﬂß⁄ß÷ ß°ß¥ß∞ß≠: ß±ß‚ßÒßﬁß‡ß€ COM-ß·ß‡ß‚ß‰: ${ATOL_COM_PORT}`);
+console.log(`?? ß¥ß÷ß‚ßﬁß⁄ßﬂß—ß›ßÌ ß≥ß“ß÷ß‚ß“ß—ßﬂß‹ß—: ßÆß‘ßﬂß‡ß”ß÷ßﬂßﬂß—ßÒ ß·ß÷ßÈß—ß‰ßÓ ß·ß‚ß⁄ ßÂß„ß·ß÷ßÁß÷`);
 console.log(`======================================================\n`);
 
+// ?? ß≥ß¥ß°ß¢ß™ß≠ßæßØß∞ß¶ ß±ß∞ß•ß¨ß≠ß¿ßπß¶ßØß™ß¶ ß¨ ß∞ß¢ß≠ß°ß¨ßµ
 cloudSocket = ioClient(CLOUD_SERVER_URL, {
   path: SOCKET_PATH,
-  reconnectionDelayMax: 5000, 
+  transports: ['websocket'],
+  reconnection: true,
+  reconnectionAttempts: Infinity,
+  reconnectionDelay: 1000,
+  reconnectionDelayMax: 4000,
+  timeout: 45000,
 });
 
 cloudSocket.on('connect', () => {
-  console.log('‚úÖ [–û–ë–õ–ê–ö–û] –°–æ–µ–¥–∏–Ω–µ–Ω–∏–µ —É—Å—Ç–∞–Ω–æ–≤–ª–µ–Ω–æ!');
+  console.log('? [ß∞ß¢ß≠ß°ß¨ß∞] ß≥ß‡ß÷ß’ß⁄ßﬂß÷ßﬂß⁄ß÷ ßÂß„ß‰ß—ßﬂß‡ß”ß›ß÷ßﬂß‡!');
   cloudSocket.emit('register_agent'); 
   localIo.emit('cloud_status', true);
 });
 
-cloudSocket.on('disconnect', () => {
-  console.error('üö® [–û–ë–õ–ê–ö–û] –°–≤—è–∑—å –ø–æ—Ç–µ—Ä—è–Ω–∞. –û–∂–∏–¥–∞–µ–º –≤–æ—Å—Å—Ç–∞–Ω–æ–≤–ª–µ–Ω–∏—è –∏–Ω—Ç–µ—Ä–Ω–µ—Ç–∞...');
+cloudSocket.on('disconnect', (reason) => {
+  console.warn(`?? [ß∞ß¢ß≠ß°ß¨ß∞] ß≥ß”ßÒßŸßÓ ß·ß‡ß‰ß÷ß‚ßÒßﬂß— (${reason}). ß≠ß‡ß‹ß—ß›ßÓßﬂßÌß€ ßÂßŸß÷ß› ß‚ß—ß“ß‡ß‰ß—ß÷ß‰ ß—ß”ß‰ß‡ßﬂß‡ßﬁßﬂß‡!`);
   localIo.emit('cloud_status', false);
 });
 
 // =========================================================
-// –î–ï–ö–û–î–ï–†–´
+// ?? ß•ß¶ß¨ß∞ß•ß¶ß≤ßΩ ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ß°
 // =========================================================
 function decodeWin1251(buffer) {
   const table = [0x0402,0x0403,0x201A,0x0453,0x201E,0x2026,0x2020,0x2021,0x20AC,0x2030,0x0409,0x2039,0x040A,0x040C,0x040B,0x040F,0x0452,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0x0000,0x2122,0x0459,0x203A,0x045A,0x045C,0x045B,0x045F,0x00A0,0x040E,0x045E,0x0408,0x00A4,0x0490,0x00A6,0x00A7,0x0401,0x00A9,0x0404,0x00AB,0x00AC,0x00AD,0x00AE,0x0407,0x00B0,0x00B1,0x0406,0x0456,0x0491,0x00B5,0x00B6,0x00B7,0x0451,0x2116,0x0454,0x00BB,0x0458,0x0405,0x0455,0x0457];
@@ -254,7 +119,7 @@ function decodeCP866(buffer) {
     if (c < 128) res += String.fromCharCode(c);
     else if (c >= 128 && c <= 175) res += String.fromCharCode(c - 128 + 1040); 
     else if (c >= 224 && c <= 239) res += String.fromCharCode(c - 224 + 1088); 
-    else if (c === 240) res += '–Å'; else if (c === 241) res += '—ë'; else res += ' '; 
+    else if (c === 240) res += 'ßß'; else if (c === 241) res += 'ß◊'; else res += ' '; 
   }
   return res;
 }
@@ -267,363 +132,42 @@ function getSberPath(kioskId = '1') {
 }
 
 // =========================================================
-// üåê –¢–ò–•–ê–Ø –°–ò–ù–•–†–û–ù–ò–ó–ê–¶–ò–Ø –í–†–ï–ú–ï–ù–ò (–ú–°–ö / UTC+3 –ë–ï–ó –°–ü–ê–ú–ê)
+// ?? ß±ß≤ß¡ßÆß°ß¡ ß±ß¶ßπß°ß¥ßæ ß£ ß°ß¥ß∞ß≠ (ß¢ß¶ß© ß∞ßπß¶ß≤ß¶ß•ß™)
 // =========================================================
-let timeOffsetMs = 0;
-let currentTimeStatus = { text: '–ü—Ä–æ–≤–µ—Ä–∫–∞...', dotColor: 'dot-yellow pulse', isSynced: false };
+let currentShiftStatus = { text: 'ß±ß‚ß‡ß”ß÷ß‚ß‹ß—...', dotColor: 'dot-yellow pulse' };
+let isAtolBusy = false; // ß±ß‚ß‡ß„ß‰ß‡ß€ ß·ß‚ß‡ß‘ß‚ß—ßﬁßﬁßﬂßÌß€ ßﬁßÓßß‰ß÷ß‹ß„ ß·ß‡ß‚ß‰ß—
 
-async function checkAndSyncTime() {
-  try {
-    const response = await fetch('https://ya.ru', { method: 'HEAD', signal: AbortSignal.timeout(4000) });
-    const dateHeader = response.headers.get('date');
-    if (dateHeader) {
-      const internetUtc = new Date(dateHeader).getTime();
-      timeOffsetMs = internetUtc - Date.now();
-      const diffMinutes = Math.round(timeOffsetMs / 60000);
-
-      const accurateMskDate = new Date(Date.now() + timeOffsetMs + (3 * 3600000));
-      const mskTimeStr = accurateMskDate.toISOString().slice(11, 16);
-
-      if (Math.abs(diffMinutes) > 2) {
-        exec('tzutil /s "Russian Standard Time"', () => {});
-        exec('w32tm /resync /force', () => {});
-        currentTimeStatus = { text: `–ú–°–ö: ${mskTimeStr} (${diffMinutes > 0 ? '+' : ''}${diffMinutes}–º)`, dotColor: 'dot-yellow pulse', isSynced: false };
-      } else {
-        currentTimeStatus = { text: `–ú–°–ö: ${mskTimeStr} (–û–ö)`, dotColor: 'dot-green', isSynced: true };
-      }
-      if (localIo) localIo.emit('time_status', currentTimeStatus);
-      return;
-    }
-  } catch (e) {}
-
-  currentTimeStatus = { text: `–ü–ö: ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`, dotColor: 'dot-gray', isSynced: false };
-  if (localIo) localIo.emit('time_status', currentTimeStatus);
-}
-
-// –ó–∞–ø—É—Å–∫–∞–µ–º —Ç–∏—Ö–∏–π –æ–ø—Ä–æ—Å –≤—Ä–µ–º–µ–Ω–∏ —Ä–∞–∑ –ø—Ä–∏ —Å—Ç–∞—Ä—Ç–µ –∏ —Ä–∞–∑ –≤ 30 –º–∏–Ω—É—Ç (–±–µ–∑ —Å–ø–∞–º–∞)
-setTimeout(checkAndSyncTime, 2000);
-setInterval(checkAndSyncTime, 30 * 60 * 1000);
-
-function getAccurateMskNow() {
-  const mskDate = new Date(Date.now() + timeOffsetMs + (3 * 3600000));
-  return {
-    hours: mskDate.getUTCHours(),
-    minutes: mskDate.getUTCMinutes(),
-    todayStr: mskDate.toISOString().slice(0, 10)
-  };
-}
-
-// =========================================================
-// üí≥ –ü–ê–†–ê–õ–õ–ï–õ–¨–ù–´–ô –ú–ï–ù–ï–î–ñ–ï–† 5 –ü–ò–ù-–ü–ê–î–û–í –°–ë–ï–†–ë–ê–ù–ö–ê
-// =========================================================
-class SberQueueManager {
-  constructor() {
-    this.queues = {};          
-    this.activeProcesses = {}; 
-    this.isProcessing = {};    
+function executeDirectPrint(body, callback = null) {
+  if (isAtolBusy) {
+    // ß¶ß„ß›ß⁄ ß‹ß—ß„ß„ß— ß·ß‚ßÒßﬁß‡ ß„ß÷ß€ßÈß—ß„ ß‡ß‰ß‚ß÷ßŸß—ß÷ß‰ ß’ß‚ßÂß‘ß‡ß€ ßÈß÷ß‹ °™ ß·ß‡ß’ß‡ßÿß’ß÷ßﬁ 300ßﬁß„ ß⁄ ßﬂß—ß·ß÷ßÈß—ß‰ß—ß÷ßﬁ
+    setTimeout(() => executeDirectPrint(body, callback), 300);
+    return;
   }
 
-  enqueuePayment(kioskId, amount, callback) {
-    const kId = String(kioskId || '1');
-    if (!this.queues[kId]) { 
-      this.queues[kId] = []; 
-      this.isProcessing[kId] = false; 
-    }
-    this.queues[kId].push({ type: 'pay', amount, callback, addedAt: Date.now() });
-    console.log(`üì• [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –ó–∞–ø—Ä–æ—Å –Ω–∞ ${amount} —Ä—É–±. –¥–æ–±–∞–≤–ª–µ–Ω. –í –æ—á–µ—Ä–µ–¥–∏: ${this.queues[kId].length} —à—Ç.`);
-    this.processNext(kId);
-  }
+  isAtolBusy = true;
+  const taskJson = body.request ? body.request[0] : body;
+  const uniqueId = Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+  const jsonPath = path.join(os.tmpdir(), `atol_${uniqueId}.json`);
+  const psPath = path.join(os.tmpdir(), `atol_${uniqueId}.ps1`);
 
-  enqueueSettlement(kioskId, callback) {
-    const kId = String(kioskId || '1');
-    if (!this.queues[kId]) { 
-      this.queues[kId] = []; 
-      this.isProcessing[kId] = false; 
-    }
-    this.queues[kId].push({ type: 'settlement', callback, addedAt: Date.now() });
-    console.log(`üì• [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –°–≤–µ—Ä–∫–∞ –∏—Ç–æ–≥–æ–≤ –¥–æ–±–∞–≤–ª–µ–Ω–∞ –≤ –æ—á–µ—Ä–µ–¥—å —Ç–µ—Ä–º–∏–Ω–∞–ª–∞.`);
-    this.processNext(kId);
-  }
+  fs.writeFileSync(jsonPath, JSON.stringify(taskJson), 'utf8');
 
-  processNext(kId) {
-    if (this.isProcessing[kId]) return;
-    if (!this.queues[kId] || this.queues[kId].length === 0) return;
-
-    this.isProcessing[kId] = true;
-    const currentTask = this.queues[kId][0];
-
-    const onComplete = (result) => {
-      this.queues[kId].shift();
-      this.isProcessing[kId] = false;
-      try { 
-        if (currentTask.callback) currentTask.callback(result); 
-      } catch (e) {
-        console.error(`‚ö†Ô∏è [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –û—à–∏–±–∫–∞ callback:`, e.message);
-      }
-      setTimeout(() => this.processNext(kId), 500);
-    };
-
-    if (currentTask.type === 'pay') this.executePayment(kId, currentTask.amount, onComplete);
-    else if (currentTask.type === 'settlement') this.executeSettlement(kId, onComplete);
-  }
-
-  cancelActivePayment(kioskId) {
-    const kId = String(kioskId || '1');
-    if (this.activeProcesses[kId]) {
-      try {
-        const p = this.activeProcesses[kId];
-        if (p && p.pid) exec(`taskkill /F /PID ${p.pid} /T`, () => {});
-      } catch (e) {}
-      delete this.activeProcesses[kId];
-    }
-  }
-
-  executePayment(kId, amount, callback) {
-    const SBER_PATH = getSberPath(kId);
-    console.log(`\nüí≥ [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –ó–ê–ü–£–°–ö –û–ü–õ–ê–¢–´: ${amount} —Ä—É–±.`);
-
-    if (!fs.existsSync(SBER_PATH)) {
-      console.error(`üö® [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –ü–∞–ø–∫–∞ ${SBER_PATH} –Ω–µ –Ω–∞–π–¥–µ–Ω–∞!`);
-      db.logSberTransaction(kId, amount, 'failed', null, `–ü–∞–ø–∫–∞ ${SBER_PATH} –Ω–µ –Ω–∞–π–¥–µ–Ω–∞`);
-      return callback({ success: false, error: `–ü–∞–ø–∫–∞ –°–±–µ—Ä–±–∞–Ω–∫–∞ ${SBER_PATH} –Ω–µ –Ω–∞–π–¥–µ–Ω–∞` });
-    }
-
-    ['e.txt', 'e', 'p.txt', 'p', 'commerr.log'].forEach(f => {
-      try { fs.unlinkSync(path.join(SBER_PATH, f)); } catch (e) {}
-    });
-
-    const exeFile = fs.existsSync(path.join(SBER_PATH, 'sb_pilot.exe')) ? 'sb_pilot.exe' : 'sb_kernel.exe';
-    const command = `"${path.join(SBER_PATH, exeFile)}" 1 ${Math.round(Number(amount || 0) * 100)}`;
-    const startTime = Date.now();
-
-    console.log(`‚è≥ [–¢–µ—Ä–º–∏–Ω–∞–ª #${kId}] –û–∂–∏–¥–∞–Ω–∏–µ –∫–∞—Ä—Ç—ã...`);
-
-    const childProcess = exec(command, { cwd: SBER_PATH, timeout: 90000 }, (error) => {
-      if (this.activeProcesses) delete this.activeProcesses[kId];
-
-      if (error && error.killed) {
-        console.error(`üö® [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –¢–∞–π–º–∞—É—Ç –æ–∂–∏–¥–∞–Ω–∏—è –∫–∞—Ä—Ç—ã (90 —Å–µ–∫).`);
-        db.logSberTransaction(kId, amount, 'failed', null, 'Timeout 90s');
-        return callback({ success: false, error: '–í—Ä–µ–º—è –æ–∂–∏–¥–∞–Ω–∏—è –æ–ø–ª–∞—Ç—ã –∏—Å—Ç–µ–∫–ª–æ.' });
-      }
-
-      try {
-        let resultPath = fs.existsSync(path.join(SBER_PATH, 'e')) 
-          ? path.join(SBER_PATH, 'e') 
-          : (fs.existsSync(path.join(SBER_PATH, 'e.txt')) ? path.join(SBER_PATH, 'e.txt') : null);
-        let slipFile = fs.existsSync(path.join(SBER_PATH, 'p')) 
-          ? path.join(SBER_PATH, 'p') 
-          : (fs.existsSync(path.join(SBER_PATH, 'p.txt')) ? path.join(SBER_PATH, 'p.txt') : null);
-
-        if (resultPath) {
-          const fileStats = fs.statSync(resultPath);
-          // –ó–∞—â–∏—Ç–∞ –æ—Ç —Å—á–∏—Ç—ã–≤–∞–Ω–∏—è —Å—Ç–∞—Ä—ã—Ö —Ñ–∞–π–ª–æ–≤
-          if (fileStats.mtimeMs < startTime - 1000) {
-            console.error(`üö® [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –°—Ç–∞—Ä—ã–π —Ñ–∞–π–ª –æ—Ç–≤–µ—Ç–∞! –ò–≥–Ω–æ—Ä–∏—Ä—É–µ–º.`);
-            db.logSberTransaction(kId, amount, 'failed', null, 'Stale result file');
-            return callback({ success: false, error: '–£—Å—Ç–∞—Ä–µ–≤—à–∏–π –æ—Ç–≤–µ—Ç —Ç–µ—Ä–º–∏–Ω–∞–ª–∞' });
-          }
-
-          let rawResult = decodeCP866(fs.readFileSync(resultPath)); 
-          if (rawResult.includes('??') || rawResult.includes('  ')) rawResult = decodeWin1251(fs.readFileSync(resultPath)); 
-          
-          const [codeStr, ...msgParts] = rawResult.split('\n')[0].trim().split(',');
-          const resultCode = parseInt(codeStr.trim(), 10);
-          const bankSlip = slipFile ? decodeWin1251(fs.readFileSync(slipFile)) : '';
-
-          if (resultCode === 0) {
-            console.log(`‚úÖ [–¢–µ—Ä–º–∏–Ω–∞–ª #${kId}] –û–ø–ª–∞—Ç–∞ ${amount} —Ä—É–±. –ø—Ä–æ—à–ª–∞ —É—Å–ø–µ—à–Ω–æ!`);
-            db.logSberTransaction(kId, amount, 'success', bankSlip, null);
-            return callback({ success: true, slip: bankSlip });
-          } else {
-            console.error(`üö® [–¢–µ—Ä–º–∏–Ω–∞–ª #${kId}] –û—Ç–∫–∞–∑ –±–∞–Ω–∫–∞: ${msgParts.join(',')}`);
-            db.logSberTransaction(kId, amount, 'failed', null, msgParts.join(','));
-            return callback({ success: false, error: msgParts.join(',') });
-          }
-        }
-      } catch (e) {
-        console.error(`‚ö†Ô∏è [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –û—à–∏–±–∫–∞ –ø–∞—Ä—Å–∏–Ω–≥–∞:`, e.message);
-      }
-
-      db.logSberTransaction(kId, amount, 'cancelled', null, 'Cancelled');
-      callback({ success: false, error: '–û–ø–ª–∞—Ç–∞ –æ—Ç–º–µ–Ω–µ–Ω–∞ –∫–ª–∏–µ–Ω—Ç–æ–º –∏–ª–∏ —Ç–µ—Ä–º–∏–Ω–∞–ª–æ–º' });
-    });
-
-    if (!this.activeProcesses) this.activeProcesses = {};
-    this.activeProcesses[kId] = childProcess;
-  }
-
-  executeSettlement(kId, callback) {
-    const SBER_PATH = getSberPath(kId);
-    if (!fs.existsSync(SBER_PATH)) {
-      console.error(`üö® [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –ü–∞–ø–∫–∞ ${SBER_PATH} –Ω–µ –Ω–∞–π–¥–µ–Ω–∞`);
-      return callback({ success: false, error: `–ü–∞–ø–∫–∞ –Ω–µ –Ω–∞–π–¥–µ–Ω–∞` });
-    }
-
-    ['e.txt', 'e', 'p.txt', 'p'].forEach(f => { try { fs.unlinkSync(path.join(SBER_PATH, f)); } catch (e) {} });
-
-    const exeFile = fs.existsSync(path.join(SBER_PATH, 'sb_pilot.exe')) ? 'sb_pilot.exe' : 'sb_kernel.exe';
-    console.log(`üßæ [–°–ë–ï–†–ë–ê–ù–ö #${kId}] –ó–∞–ø—É—Å–∫ —Å–≤–µ—Ä–∫–∏ –∏—Ç–æ–≥–æ–≤...`);
-
-    exec(`"${path.join(SBER_PATH, exeFile)}" 7`, { cwd: SBER_PATH, timeout: 120000 }, () => {
-      try {
-        let resultFile = fs.existsSync(path.join(SBER_PATH, 'e')) ? path.join(SBER_PATH, 'e') : (fs.existsSync(path.join(SBER_PATH, 'e.txt')) ? path.join(SBER_PATH, 'e.txt') : null);
-        if (resultFile) {
-          let rawResult = decodeCP866(fs.readFileSync(resultFile)); 
-          if (rawResult.includes('??') || rawResult.includes('  ')) rawResult = decodeWin1251(fs.readFileSync(resultFile)); 
-          const [codeStr, ...msgParts] = rawResult.split('\n')[0].split(',');
-          if (parseInt(codeStr, 10) === 0) {
-            console.log(`‚úÖ [–¢–µ—Ä–º–∏–Ω–∞–ª #${kId}] –°–≤–µ—Ä–∫–∞ –∏—Ç–æ–≥–æ–≤ —É—Å–ø–µ—à–Ω–æ –∑–∞–≤–µ—Ä—à–µ–Ω–∞!`);
-            return callback({ success: true });
-          } else return callback({ success: false, error: msgParts.join(',') });
-        }
-      } catch (e) {}
-      callback({ success: false, error: '–¢–∞–π–º–∞—É—Ç —Å–≤–µ—Ä–∫–∏.' });
-    });
-  }
-}
-
-const sberManager = new SberQueueManager();
-
-cloudSocket.on('cancel_sber_pay', (data = {}) => sberManager.cancelActivePayment(data?.kioskId));
-cloudSocket.on('sber_pay', (payload = {}, callback) => {
-  const { amount = 0, kioskId = '1' } = payload;
-  sberManager.enqueuePayment(kioskId, amount, callback);
-});
-cloudSocket.on('sber_settlement', (payload = {}, callback) => {
-  const { kioskId = '1' } = payload;
-  sberManager.enqueueSettlement(kioskId, callback);
-});
-
-// =========================================================
-// üñ® –£–ú–ù–ê–Ø –û–ß–ï–†–ï–î–¨ –ß–ï–ö–û–í –ê–¢–û–õ (–° –ó–ê–©–ò–¢–û–ô –û–¢ –°–ü–ê–ú–ê)
-// =========================================================
-let currentShiftStatus = { text: '–ü—Ä–æ–≤–µ—Ä–∫–∞...', dotColor: 'dot-yellow pulse', state: 'unknown', number: 0 };
-
-class ReceiptQueueEngine {
-  constructor() {
-    this.isProcessing = false;
-    this.callbacks = new Map();
-  }
-
-  notifyQueueLength() {
-    const counts = db.getPrintQueueCount();
-    if (localIo) localIo.emit('queue_status', counts);
-  }
-
-  clearQueue() {
-    db.clearPrintQueue();
-    this.isProcessing = false;
-    this.notifyQueueLength();
-    console.log('üóë [–û–ß–ï–†–ï–î–¨ –ß–ï–ö–û–í] –û—á–µ—Ä–µ–¥—å –ø–æ–ª–Ω–æ—Å—Ç—å—é –æ—á–∏—â–µ–Ω–∞ –≤—Ä—É—á–Ω—É—é!');
-  }
-
-  retryStuck() {
-    const revived = db.retryStuckPrintTasks();
-    if (revived > 0) {
-      console.log(`üîÑ [–û–ß–ï–†–ï–î–¨ –ß–ï–ö–û–í] –ü–µ—Ä–µ–∑–∞–ø—É—â–µ–Ω–æ ${revived} —á–µ–∫–æ–≤ —Å–æ —Å—Ç–∞—Ç—É—Å–æ–º –æ—à–∏–±–∫–∏.`);
-      this.notifyQueueLength();
-      this.processQueue();
-    } else {
-      console.log('‚úÖ –í –æ—á–µ—Ä–µ–¥–∏ –Ω–µ—Ç –∑–∞—Å—Ç—Ä—è–≤—à–∏—Ö —á–µ–∫–æ–≤.');
-    }
-  }
-
-  enqueue(body, callback = null, isEphemeral = false) {
-    const taskId = body.uuid || `task_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
-    if (callback) this.callbacks.set(taskId, callback);
-
-    db.addPrintTask(taskId, body, isEphemeral);
-    this.notifyQueueLength();
-
-    if (!isEphemeral) {
-      const counts = db.getPrintQueueCount();
-      console.log(`üì• [–û–ß–ï–†–ï–î–¨ –ß–ï–ö–û–í] –ß–µ–∫ ${taskId} –∑–∞–ø–∏—Å–∞–Ω. –í –æ—á–µ—Ä–µ–¥–∏: ${counts.pending} —à—Ç.`);
-    }
-
-    this.processQueue();
-  }
-
-  async processQueue() {
-    if (this.isProcessing) return;
-
-    const task = db.getNextPendingPrintTask();
-    if (!task) return;
-
-    this.isProcessing = true;
-
-    if (!task.isEphemeral) {
-      console.log(`\nüñ® [–ê–¢–û–õ] –ü–µ—á–∞—Ç—å –∑–∞–¥–∞—á–∏ (${task.taskId})...`);
-    }
-
-    this.executePrint(task.body, (result) => {
-      const cb = this.callbacks.get(task.taskId);
-      if (cb) {
-        try { cb(result); } catch (e) {}
-        this.callbacks.delete(task.taskId);
-      }
-
-      if (result.success) {
-        if (!task.isEphemeral) console.log(`üéâ [–ê–¢–û–õ] –ó–∞–¥–∞—á–∞ ${task.taskId} –≤—ã–ø–æ–ª–Ω–µ–Ω–∞!`);
-        db.markPrintSuccess(task.taskId);
-        this.notifyQueueLength();
-
-        setTimeout(() => {
-          this.isProcessing = false;
-          queueShiftStatusCheck();
-          this.processQueue();
-        }, 400);
-
-      } else {
-        if (task.isEphemeral) {
-          db.deletePrintTask(task.taskId);
-          this.notifyQueueLength();
-          setTimeout(() => {
-            this.isProcessing = false;
-            this.processQueue();
-          }, 400);
-        } else {
-          db.markPrintFailed(task.taskId, result.error);
-          this.notifyQueueLength();
-
-          console.error(`üö® [–ê–¢–û–õ] –°–±–æ–π –ø–µ—á–∞—Ç–∏ (${task.taskId}): ${result.error}`);
-          console.warn(`‚è∏ –ß–µ–∫ –∑–∞–º–æ—Ä–æ–∂–µ–Ω (—Å—Ç–∞—Ç—É—Å stuck). –î–ª—è –ø–æ–≤—Ç–æ—Ä–∞ –Ω–∞–∂–º–∏—Ç–µ 'S' –∏–ª–∏ –∫–Ω–æ–ø–∫—É –≤ –ø–∞–Ω–µ–ª–∏.`);
-
-          setTimeout(() => {
-            this.isProcessing = false;
-            this.processQueue();
-          }, 500);
-        }
-      }
-    });
-  }
-
-  executePrint(body, callback) {
-    try {
-      const taskJson = body.request[0];
-      const uniqueId = Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-      const jsonPath = path.join(os.tmpdir(), `atol_${uniqueId}.json`);
-      const psPath = path.join(os.tmpdir(), `atol_${uniqueId}.ps1`);
-      fs.writeFileSync(jsonPath, JSON.stringify(taskJson), 'utf8');
-
-      let connectionSettingsPs = '';
-      if (ATOL_CONNECTION_TYPE === 'USB') {
-        connectionSettingsPs = `$fptr.setSingleSetting("Model", "500")\n$fptr.setSingleSetting("Port", "27")`;
-      } else if (ATOL_CONNECTION_TYPE === 'COM') {
-        connectionSettingsPs = `$fptr.setSingleSetting("Model", "500")\n$fptr.setSingleSetting("Port", "0")\n$fptr.setSingleSetting("ComFile", "${ATOL_COM_PORT}")\n$fptr.setSingleSetting("BaudRate", "115200")`;
-      } else {
-        connectionSettingsPs = `$fptr.setSingleSetting("Model", "500")\n$fptr.setSingleSetting("Port", "2")\n$fptr.setSingleSetting("IPAddress", "${ATOL_KKT_IP}")\n$fptr.setSingleSetting("IPPort", "${ATOL_KKT_PORT}")`;
-      }
-
-      const psScript = `
+  // ß™ß„ß·ß‚ß—ß”ß›ß÷ßﬂßﬂßÌß€ ß„ß‹ß‚ß⁄ß·ß‰ ß“ß÷ßŸ ß‹ß‡ßﬂßÊß›ß⁄ß‹ß‰ß‡ß” ß⁄ ß„ ß·ß‚ß—ß”ß⁄ß›ßÓßﬂßÌßﬁ ß·ß÷ß‚ß÷ßÁß”ß—ß‰ß‡ßﬁ ß‡ßÍß⁄ß“ß‡ß‹
+  const psScript = `
 $ErrorActionPreference = "Stop"
 try {
     $fptr = New-Object -ComObject AddIn.Fptr10
-    ${connectionSettingsPs}
+    $fptr.setSingleSetting("Port", "0")
+    $fptr.setSingleSetting("ComFile", "${ATOL_COM_PORT}")
+    $fptr.setSingleSetting("BaudRate", "115200")
     $fptr.applySingleSettings()
     $fptr.open()
     
-    if (!$fptr.isOpened()) { throw "CONNECTION_FAILED" }
+    if (!$fptr.isOpened()) { 
+        $openErr = $fptr.errorDescription()
+        Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes('{"error":{"description":"ßØß÷ ßÂß’ß—ß›ß‡ß„ßÓ ß‡ß‰ß‹ß‚ßÌß‰ßÓ ${ATOL_COM_PORT}: ' + $openErr + '"}}')))"
+        exit
+    }
     
     $json = [System.IO.File]::ReadAllText('${jsonPath}', [System.Text.Encoding]::UTF8)
     $fptr.setParam(65645, $json)
@@ -633,113 +177,272 @@ try {
     if ($errCode -ne 0) {
         $errDesc = $fptr.errorDescription().Replace('"', '\\"') -replace "\\r\\n|\\n|\\r", " "
         Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes('{"error":{"description":"' + $errDesc + '"}}')))"
-        $fptr.close()
-        exit
+    } else {
+        $result = $fptr.getParamString(65645)
+        if ([string]::IsNullOrWhiteSpace($result)) { $result = '{"success":true}' }
+        Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($result)))"
     }
-    $result = $fptr.getParamString(65645)
     $fptr.close()
-    if ([string]::IsNullOrWhiteSpace($result)) { $result = '{"success":true}' }
-    Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($result)))"
 } catch {
     $errMsg = $_.Exception.Message.Replace('"', '\\"') -replace "\\r\\n|\\n|\\r", " "
-    Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($result)))"
+    Write-Output "B64_RESULT:$([Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes('{"error":{"description":"' + $errMsg + '"}}')))"
 }
 `;
-      fs.writeFileSync(psPath, psScript, 'utf8');
+  fs.writeFileSync(psPath, psScript, 'utf8');
 
-      exec(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${psPath}"`, { timeout: 120000, encoding: 'buffer' }, (error, stdoutBuffer) => {
-        try { fs.unlinkSync(jsonPath); fs.unlinkSync(psPath); } catch (e) {}
-        const stdout = stdoutBuffer ? stdoutBuffer.toString('utf8') : '';
-        if (error && error.killed) return callback({ success: false, error: '–¢–∞–π–º–∞—É—Ç –∫–∞—Å—Å—ã (120 —Å–µ–∫).' });
+  exec(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${psPath}"`, { timeout: 35000, encoding: 'buffer' }, (error, stdoutBuffer) => {
+    isAtolBusy = false;
+    try { fs.unlinkSync(jsonPath); fs.unlinkSync(psPath); } catch (e) {}
 
-        const match = stdout.match(/B64_RESULT:(.*)/);
-        if (match) {
-          try {
-            const result = JSON.parse(Buffer.from(match[1].trim(), 'base64').toString('utf8'));
-            if (result.error) return callback({ success: false, error: result.error.description });
-            return callback({ success: true, fiscalData: result });
-          } catch (e) { return callback({ success: false, error: '–û—à–∏–±–∫–∞ –ø–∞—Ä—Å–∏–Ω–≥–∞ –æ—Ç–≤–µ—Ç–∞ –∫–∞—Å—Å—ã' }); }
-        } else return callback({ success: false, error: '–ö–∞—Å—Å–∞ –Ω–µ –≤–µ—Ä–Ω—É–ª–∞ –æ—Ç–≤–µ—Ç' });
-      });
-    } catch (e) { callback({ success: false, error: e.message }); }
+    const stdout = stdoutBuffer ? stdoutBuffer.toString('utf8') : '';
+    if (error && error.killed) {
+      console.error(`?? [ß°ß¥ß∞ß≠] ß¥ß—ß€ßﬁß—ßÂß‰ ß‡ß‰ß”ß÷ß‰ß— ß‹ß—ß„ß„ßÌ (35 ß„ß÷ß‹).`);
+      if (callback) callback({ success: false, error: 'ß¥ß—ß€ßﬁß—ßÂß‰ ß‹ß—ß„ß„ßÌ' });
+      return;
+    }
+
+    const match = stdout.match(/B64_RESULT:(.*)/);
+    if (match) {
+      try {
+        const result = JSON.parse(Buffer.from(match[1].trim(), 'base64').toString('utf8'));
+        if (result.error) {
+          console.error(`?? [ß°ß¥ß∞ß≠] ß∞ßÍß⁄ß“ß‹ß—: ${result.error.description}`);
+          if (callback) callback({ success: false, error: result.error.description });
+        } else {
+          console.log(`?? [ß°ß¥ß∞ß≠] ßπß÷ß‹ ßÂß„ß·ß÷ßÍßﬂß‡ ß‚ß—ß„ß·ß÷ßÈß—ß‰ß—ßﬂ!`);
+          if (callback) callback({ success: true, fiscalData: result });
+        }
+      } catch (e) {
+        if (callback) callback({ success: false, error: 'ß∞ßÍß⁄ß“ß‹ß— ß·ß—ß‚ß„ß⁄ßﬂß‘ß— ß‡ß‰ß”ß÷ß‰ß—' });
+      }
+    } else {
+      if (callback) callback({ success: false, error: 'ß¨ß—ß„ß„ß— ßﬂß÷ ß”ß÷ß‚ßﬂßÂß›ß— ß‡ß‰ß”ß÷ß‰' });
+    }
+  });
+}
+
+// ß±ß‚ßÒßﬁß‡ß€ ßŸß—ß·ß‚ß‡ß„ ßﬂß— ß·ß÷ßÈß—ß‰ßÓ ß⁄ßŸ ß‡ß“ß›ß—ß‹ß—
+cloudSocket.on('atol_print', (body, callback) => {
+  console.log(`?? [ß°ß¥ß∞ß≠] ß©ß—ß·ß‚ß‡ß„ ß·ß÷ßÈß—ß‰ß⁄ ßÈß÷ß‹ß— ß⁄ßŸ ß∞ß“ß›ß—ß‹ß—...`);
+  executeDirectPrint(body, callback);
+});
+
+// ß±ß‚ß‡ß”ß÷ß‚ß‹ß— ß„ß‰ß—ß‰ßÂß„ß— ß„ßﬁß÷ßﬂßÌ (ß“ß÷ßŸ ß‡ßÈß÷ß‚ß÷ß’ß÷ß€)
+function checkShiftStatus() {
+  executeDirectPrint({ request: [{ type: 'getShiftStatus' }] }, (res) => {
+    if (res?.success && res.fiscalData?.shiftStatus) {
+      const { state, number } = res.fiscalData.shiftStatus;
+      if (state === 'opened') currentShiftStatus = { text: `ß∞ß‰ß‹ß‚ßÌß‰ß— (#${number})`, dotColor: 'dot-green' };
+      else if (state === 'closed') currentShiftStatus = { text: 'ß©ß—ß‹ß‚ßÌß‰ß—', dotColor: 'dot-red' };
+      else currentShiftStatus = { text: `ß™ß„ß‰ß÷ß‹ß›ß— (#${number})`, dotColor: 'dot-yellow pulse' };
+    } else {
+      currentShiftStatus = { text: 'ßØß÷ß‰ ß„ß”ßÒßŸß⁄', dotColor: 'dot-red' };
+    }
+    if (localIo) localIo.emit('shift_status', currentShiftStatus);
+  });
+}
+
+function printTestCheck() {
+  console.log(`\n?? ß∞ß‰ß·ß‚ß—ß”ß›ßÒß÷ßﬁ ß‰ß÷ß„ß‰ß‡ß”ßÌß€ ßÈß÷ß‹ ß” ß‹ß—ß„ß„ßÂ ß°ß¥ß∞ß≠...`);
+  executeDirectPrint({
+    request: [{
+      type: 'sell', taxationType: 'usnIncome', operator: { name: 'ß°ß’ßﬁß⁄ßﬂß⁄ß„ß‰ß‚ß—ß‰ß‡ß‚' },
+      items: [{ type: 'position', name: 'ß¥ß÷ß„ß‰ß‡ß”ß—ßÒ ß·ß÷ßÈß—ß‰ßÓ', price: 10, quantity: 1, amount: 10, department: 1, paymentMethod: 'fullPayment', paymentObject: 'commodity', tax: { type: 'none' }, measurementUnit: 'piece' }],
+      payments: [{ type: 'electronically', sum: 10 }], total: 10
+    }]
+  }, (res) => {
+    if (res?.success) {
+      console.log('?? ß¥ß÷ß„ß‰ß‡ß”ßÌß€ ßÈß÷ß‹ ß‚ß—ß„ß·ß÷ßÈß—ß‰ß—ßﬂ!');
+      setTimeout(checkShiftStatus, 1000);
+    } else {
+      console.error('?? ß≥ß“ß‡ß€ ß·ß÷ßÈß—ß‰ß⁄:', res?.error);
+    }
+  });
+}
+
+setTimeout(checkShiftStatus, 3000);
+setInterval(checkShiftStatus, 60000);
+
+// =========================================================
+// ?? ß±ß≤ß¡ßÆß°ß¡ ß∞ß±ß≠ß°ß¥ß° ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ß° (ß≥ ß°ß£ß¥ß∞-ß±ß¶ßπß°ß¥ßæß¿ ßπß¶ß¨ß°)
+// =========================================================
+let activeSberProcesses = {};
+
+function executeDirectSberPay(kioskId, amount, items, callback) {
+  const kId = String(kioskId || '1');
+  const SBER_PATH = getSberPath(kId);
+
+  console.log(`\n?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß©ß°ß±ßµß≥ß¨ ß∞ß±ß≠ß°ß¥ßΩ: ${amount} ß‚ßÂß“. (ß±ß—ß·ß‹ß—: ${SBER_PATH})`);
+
+  if (!fs.existsSync(SBER_PATH)) {
+    console.error(`?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß±ß—ß·ß‹ß— ${SBER_PATH} ßﬂß÷ ßﬂß—ß€ß’ß÷ßﬂß—!`);
+    return callback({ success: false, error: `ß±ß—ß·ß‹ß— ${SBER_PATH} ßﬂß÷ ßﬂß—ß€ß’ß÷ßﬂß—` });
+  }
+
+  ['e.txt', 'e', 'p.txt', 'p', 'commerr.log'].forEach(f => {
+    try { fs.unlinkSync(path.join(SBER_PATH, f)); } catch (e) {}
+  });
+
+  const exeFile = fs.existsSync(path.join(SBER_PATH, 'sb_pilot.exe')) ? 'sb_pilot.exe' : 'sb_kernel.exe';
+  const command = `"${path.join(SBER_PATH, exeFile)}" 1 ${Math.round(Number(amount || 0) * 100)}`;
+  const startTime = Date.now();
+
+  console.log(`? [ß¥ß÷ß‚ßﬁß⁄ßﬂß—ß› #${kId}] ß∞ßÿß⁄ß’ß—ßﬂß⁄ß÷ ß‹ß—ß‚ß‰ßÌ...`);
+
+  const childProcess = exec(command, { cwd: SBER_PATH, timeout: 90000 }, (error) => {
+    delete activeSberProcesses[kId];
+
+    if (error && error.killed) {
+      console.error(`?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß¥ß—ß€ßﬁß—ßÂß‰ ß‡ßÿß⁄ß’ß—ßﬂß⁄ßÒ ß‹ß—ß‚ß‰ßÌ (90 ß„ß÷ß‹).`);
+      return callback({ success: false, error: 'ß£ß‚ß÷ßﬁßÒ ß‡ßÿß⁄ß’ß—ßﬂß⁄ßÒ ß‡ß·ß›ß—ß‰ßÌ ß⁄ß„ß‰ß÷ß‹ß›ß‡.' });
+    }
+
+    try {
+      let resultPath = fs.existsSync(path.join(SBER_PATH, 'e')) 
+        ? path.join(SBER_PATH, 'e') 
+        : (fs.existsSync(path.join(SBER_PATH, 'e.txt')) ? path.join(SBER_PATH, 'e.txt') : null);
+      let slipFile = fs.existsSync(path.join(SBER_PATH, 'p')) 
+        ? path.join(SBER_PATH, 'p') 
+        : (fs.existsSync(path.join(SBER_PATH, 'p.txt')) ? path.join(SBER_PATH, 'p.txt') : null);
+
+      if (resultPath) {
+        const fileStats = fs.statSync(resultPath);
+        if (fileStats.mtimeMs < startTime - 1000) {
+          return callback({ success: false, error: 'ßµß„ß‰ß—ß‚ß÷ß”ßÍß⁄ß€ ß‡ß‰ß”ß÷ß‰ ß‰ß÷ß‚ßﬁß⁄ßﬂß—ß›ß—' });
+        }
+
+        let rawResult = decodeCP866(fs.readFileSync(resultPath)); 
+        if (rawResult.includes('??') || rawResult.includes('  ')) rawResult = decodeWin1251(fs.readFileSync(resultPath)); 
+        
+        const [codeStr, ...msgParts] = rawResult.split('\n')[0].trim().split(',');
+        const resultCode = parseInt(codeStr.trim(), 10);
+        const bankSlip = slipFile ? decodeWin1251(fs.readFileSync(slipFile)) : '';
+
+        if (resultCode === 0) {
+          console.log(`? [ß¥ß÷ß‚ßﬁß⁄ßﬂß—ß› #${kId}] ß∞ß·ß›ß—ß‰ß— ${amount} ß‚ßÂß“. ß·ß‚ß‡ßÍß›ß— ßÂß„ß·ß÷ßÍßﬂß‡!`);
+
+          // ?? ß±ß≤ß¡ßÆß°ß¡ ßÆß§ßØß∞ß£ß¶ßØßØß°ß¡ ß±ß¶ßπß°ß¥ßæ ßπß¶ß¨ß° ß±ß≤ß™ ß∞ß•ß∞ß¢ß≤ß¶ßØß™ß™ ß¨ß°ß≤ß¥ßΩ:
+          if (items && Array.isArray(items) && items.length > 0) {
+            console.log(`?? [ß°ß¥ß∞ß≠] ßÆß‘ßﬂß‡ß”ß÷ßﬂßﬂß—ßÒ ß·ß÷ßÈß—ß‰ßÓ ßÈß÷ß‹ß— ß„ß‚ß—ßŸßÂ ß·ß‡ß„ß›ß÷ ß≥ß“ß÷ß‚ß—...`);
+            const receiptItems = items.map(i => ({
+              type: 'position',
+              name: String(i.name || 'ß¥ß‡ß”ß—ß‚').trim().slice(0, 128),
+              price: Number(i.price) || 0,
+              quantity: Number(i.quantity) || 1,
+              amount: Math.round((Number(i.price) || 0) * (Number(i.quantity) || 1) * 100) / 100,
+              department: 1,
+              paymentMethod: 'fullPayment',
+              paymentObject: 'commodity',
+              tax: { type: 'none' }
+            }));
+
+            executeDirectPrint({
+              request: [{
+                type: 'sell',
+                taxationType: 'usnIncome',
+                operator: { name: 'ß¨ß—ß„ß„ß— ß„ß—ßﬁß‡ß‡ß“ß„ß›ßÂßÿß⁄ß”ß—ßﬂß⁄ßÒ' },
+                items: receiptItems,
+                payments: [{ type: 'electronically', sum: Number(amount) }],
+                total: Number(amount)
+              }]
+            });
+          }
+
+          return callback({ success: true, slip: bankSlip });
+        } else {
+          console.error(`?? [ß¥ß÷ß‚ßﬁß⁄ßﬂß—ß› #${kId}] ß∞ß‰ß‹ß—ßŸ ß“ß—ßﬂß‹ß—: ${msgParts.join(',')}`);
+          return callback({ success: false, error: msgParts.join(',') });
+        }
+      }
+    } catch (e) {
+      console.error(`?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß∞ßÍß⁄ß“ß‹ß— ß·ß—ß‚ß„ß⁄ßﬂß‘ß—:`, e.message);
+    }
+
+    callback({ success: false, error: 'ß∞ß·ß›ß—ß‰ß— ß‡ß‰ßﬁß÷ßﬂß÷ßﬂß— ß‹ß›ß⁄ß÷ßﬂß‰ß‡ßﬁ ß⁄ß›ß⁄ ß‰ß÷ß‚ßﬁß⁄ßﬂß—ß›ß‡ßﬁ' });
+  });
+
+  activeSberProcesses[kId] = childProcess;
+}
+
+function cancelSberPayment(kioskId) {
+  const kId = String(kioskId || '1');
+  if (activeSberProcesses[kId]) {
+    try {
+      exec(`taskkill /F /PID ${activeSberProcesses[kId].pid} /T`, () => {});
+    } catch (e) {}
+    delete activeSberProcesses[kId];
+    console.log(`?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß∞ß·ß÷ß‚ß—ßËß⁄ßÒ ß‡ß‰ßﬁß÷ßﬂß÷ßﬂß—.`);
   }
 }
 
-const receiptQueue = new ReceiptQueueEngine();
+function executeDirectSettlement(kId, callback) {
+  const SBER_PATH = getSberPath(kId);
+  if (!fs.existsSync(SBER_PATH)) return callback({ success: false, error: 'ß±ß—ß·ß‹ß— ßﬂß÷ ßﬂß—ß€ß’ß÷ßﬂß—' });
 
-function queueShiftStatusCheck() {
-  const statusTask = { uuid: `status_${Date.now()}`, request: [{ type: 'getShiftStatus' }] };
-  receiptQueue.enqueue(statusTask, (res) => {
-    if (res.success && res.fiscalData && res.fiscalData.shiftStatus) {
-      const { state, number } = res.fiscalData.shiftStatus;
-      if (state === 'opened') currentShiftStatus = { text: `–û—Ç–∫—Ä—ã—Ç–∞ (#${number})`, dotColor: 'dot-green' };
-      else if (state === 'closed') currentShiftStatus = { text: '–ó–∞–∫—Ä—ã—Ç–∞', dotColor: 'dot-red' };
-      else currentShiftStatus = { text: `–ò—Å—Ç–µ–∫–ª–∞ (#${number})`, dotColor: 'dot-yellow pulse' };
-    } else currentShiftStatus = { text: '–ù–µ—Ç —Å–≤—è–∑–∏', dotColor: 'dot-red' };
-    localIo.emit('shift_status', currentShiftStatus);
-  }, true);
+  ['e.txt', 'e', 'p.txt', 'p'].forEach(f => { try { fs.unlinkSync(path.join(SBER_PATH, f)); } catch (e) {} });
+
+  const exeFile = fs.existsSync(path.join(SBER_PATH, 'sb_pilot.exe')) ? 'sb_pilot.exe' : 'sb_kernel.exe';
+  console.log(`?? [ß≥ß¢ß¶ß≤ß¢ß°ßØß¨ #${kId}] ß©ß—ß·ßÂß„ß‹ ß„ß”ß÷ß‚ß‹ß⁄ ß⁄ß‰ß‡ß‘ß‡ß”...`);
+
+  exec(`"${path.join(SBER_PATH, exeFile)}" 7`, { cwd: SBER_PATH, timeout: 120000 }, () => {
+    try {
+      let resultFile = fs.existsSync(path.join(SBER_PATH, 'e')) ? path.join(SBER_PATH, 'e') : (fs.existsSync(path.join(SBER_PATH, 'e.txt')) ? path.join(SBER_PATH, 'e.txt') : null);
+      if (resultFile) {
+        let rawResult = decodeCP866(fs.readFileSync(resultFile)); 
+        if (rawResult.includes('??') || rawResult.includes('  ')) rawResult = decodeWin1251(fs.readFileSync(resultFile)); 
+        const [codeStr, ...msgParts] = rawResult.split('\n')[0].split(',');
+        if (parseInt(codeStr, 10) === 0) {
+          console.log(`? [ß¥ß÷ß‚ßﬁß⁄ßﬂß—ß› #${kId}] ß≥ß”ß÷ß‚ß‹ß— ß⁄ß‰ß‡ß‘ß‡ß” ßÂß„ß·ß÷ßÍßﬂß‡ ß”ßÌß·ß‡ß›ßﬂß÷ßﬂß—!`);
+          return callback({ success: true });
+        } else {
+          return callback({ success: false, error: msgParts.join(',') });
+        }
+      }
+    } catch (e) {}
+    callback({ success: false, error: 'ß≥ß“ß‡ß€ ß„ß”ß÷ß‚ß‹ß⁄' });
+  });
 }
 
-cloudSocket.on('atol_print', (body, callback) => {
-  receiptQueue.enqueue(body, callback, false);
+// ß≥ß›ßÂßÍß—ß‰ß÷ß›ß⁄ ß‡ß“ß›ß—ß‹ß—
+cloudSocket.on('sber_pay', (payload = {}, callback) => {
+  const { amount = 0, kioskId = '1', items = [] } = payload;
+  executeDirectSberPay(kioskId, amount, items, callback);
+});
+cloudSocket.on('cancel_sber_pay', (data = {}) => cancelSberPayment(data?.kioskId));
+cloudSocket.on('sber_settlement', (payload = {}, callback) => {
+  executeDirectSettlement(payload?.kioskId || '1', callback);
 });
 
-function printTestCheck() {
-  console.log(`\n‚å®Ô∏è –û—Ç–ø—Ä–∞–≤–ª—è–µ–º —Ç–µ—Å—Ç–æ–≤—ã–π —á–µ–∫ –≤ –∫–∞—Å—Å—É –ê–¢–û–õ...`);
-  receiptQueue.enqueue({
-    uuid: `test_${Date.now()}`,
-    request: [{ type: 'sell', taxationType: 'usnIncome', operator: { name: '–ê–¥–º–∏–Ω–∏—Å—Ç—Ä–∞—Ç–æ—Ä' }, items: [{ type: 'position', name: '–¢–µ—Å—Ç–æ–≤–∞—è –ø–µ—á–∞—Ç—å', price: 10, quantity: 1, amount: 10, department: 1, paymentMethod: 'fullPayment', paymentObject: 'commodity', tax: { type: 'none' }, measurementUnit: 'piece' }], payments: [{ type: 'electronically', sum: 10 }], total: 10 }]
-  }, (res) => {
-    if (res.success) {
-      console.log('üéâ –¢–µ—Å—Ç–æ–≤—ã–π —á–µ–∫ —Ä–∞—Å–ø–µ—á–∞—Ç–∞–Ω!');
-      queueShiftStatusCheck();
-    } else {
-      console.error('üí• –°–±–æ–π –ø–µ—á–∞—Ç–∏:', res.error);
-    }
-  }, false);
-}
-
-receiptQueue.processQueue();
-setTimeout(queueShiftStatusCheck, 3000);
-setInterval(queueShiftStatusCheck, 60000);
-
 // =========================================================
-// ‚è∞ –¢–ò–•–û–ï –ê–í–¢–û–ú–ê–¢–ò–ß–ï–°–ö–û–ï –†–ê–°–ü–ò–°–ê–ù–ò–ï –°–ú–ï–ù (–¢–û–õ–¨–ö–û –¢–ï–†–ú–ò–ù–ê–õ #1)
+// ? ß°ß£ß¥ß∞ßÆß°ß¥ß™ßπß¶ß≥ß¨ß∞ß¶ ß≤ß°ß≥ß±ß™ß≥ß°ßØß™ß¶ ß≥ßÆß¶ßØ
 // =========================================================
 let lastAutoOpenDate = '';
 let lastAutoCloseDate = '';
 
 function executeAutoOpen() {
-  console.log(`\n‚òÄÔ∏è [–ê–í–¢–û–ú–ê–¢–ò–ö–ê] –û—Ç–∫—Ä—ã—Ç–∏–µ —Å–º–µ–Ω—ã –≤ –ê–¢–û–õ (10:00 –ú–°–ö)...`);
-  receiptQueue.enqueue({
-    uuid: `auto_open_${Date.now()}`,
-    request: [{ type: 'openShift', operator: { name: '–ê–≤—Ç–æ–º–∞—Ç–∏–∫–∞' } }]
-  }, () => queueShiftStatusCheck(), false);
+  console.log(`\n?? [ß°ß£ß¥ß∞ßÆß°ß¥ß™ß¨ß°] ß∞ß‰ß‹ß‚ßÌß‰ß⁄ß÷ ß„ßﬁß÷ßﬂßÌ ß” ß°ß¥ß∞ß≠...`);
+  executeDirectPrint({ request: [{ type: 'openShift', operator: { name: 'ß°ß”ß‰ß‡ßﬁß—ß‰ß⁄ß‹ß—' } }] }, () => checkShiftStatus());
 }
 
 function executeAutoClose() {
-  console.log(`\nüåô [–ê–í–¢–û–ú–ê–¢–ò–ö–ê] –í–µ—á–µ—Ä–Ω–∏–π —Ü–∏–∫–ª: —Å–≤–µ—Ä–∫–∞ –¢–µ—Ä–º–∏–Ω–∞–ª–∞ #1 –∏ –∑–∞–∫—Ä—ã—Ç–∏–µ —Å–º–µ–Ω—ã –ê–¢–û–õ (19:00 –ú–°–ö)...`);
-  sberManager.enqueueSettlement('1', () => {});
+  console.log(`\n?? [ß°ß£ß¥ß∞ßÆß°ß¥ß™ß¨ß°] ß£ß÷ßÈß÷ß‚ßﬂß⁄ß€ ßËß⁄ß‹ß›: ß„ß”ß÷ß‚ß‹ß— ß‰ß÷ß‚ßﬁß⁄ßﬂß—ß›ß— #1 ß⁄ ßŸß—ß‹ß‚ßÌß‰ß⁄ß÷ ß„ßﬁß÷ßﬂßÌ ß°ß¥ß∞ß≠...`);
+  executeDirectSettlement('1', () => {});
 
   setTimeout(() => {
-    console.log(`üñ® [–ê–í–¢–û–ú–ê–¢–ò–ö–ê] –ü–µ—á–∞—Ç—å Z-–æ—Ç—á–µ—Ç–∞ (–ó–∞–∫—Ä—ã—Ç–∏–µ —Å–º–µ–Ω—ã) –Ω–∞ –∫–∞—Å—Å–µ –ê–¢–û–õ...`);
-    receiptQueue.enqueue({
-      uuid: `auto_close_${Date.now()}`,
-      request: [{ type: 'closeShift', operator: { name: '–ê–≤—Ç–æ–º–∞—Ç–∏–∫–∞' } }]
-    }, () => queueShiftStatusCheck(), false);
+    console.log(`?? [ß°ß£ß¥ß∞ßÆß°ß¥ß™ß¨ß°] ß±ß÷ßÈß—ß‰ßÓ Z-ß‡ß‰ßÈß÷ß‰ß— (ß©ß—ß‹ß‚ßÌß‰ß⁄ß÷ ß„ßﬁß÷ßﬂßÌ) ßﬂß— ß‹ß—ß„ß„ß÷ ß°ß¥ß∞ß≠...`);
+    executeDirectPrint({ request: [{ type: 'closeShift', operator: { name: 'ß°ß”ß‰ß‡ßﬁß—ß‰ß⁄ß‹ß—' } }] }, () => checkShiftStatus());
   }, 10000);
 }
 
 cloudSocket.on('server_trigger_open_shift', () => executeAutoOpen());
 cloudSocket.on('server_trigger_close_shift', () => executeAutoClose());
 
-// –¢–∏—Ö–∏–π —Ç–∞–π–º–µ—Ä: –ø—Ä–æ–≤–µ—Ä—è–µ—Ç –≤—Ä–µ–º—è —Ä–∞–∑ –≤ 30 —Å–µ–∫—É–Ω–¥ –±–µ–∑ –≤—ã–≤–æ–¥–∞ –ª–æ–≥–æ–≤
 setInterval(() => {
   try {
-    const mskTime = getAccurateMskNow();
-    const hours = mskTime.hours;
-    const minutes = mskTime.minutes;
-    const todayStr = mskTime.todayStr;
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const todayStr = now.toISOString().slice(0, 10);
 
     if (hours === 10 && minutes === 0 && lastAutoOpenDate !== todayStr) {
       lastAutoOpenDate = todayStr;
@@ -754,7 +457,7 @@ setInterval(() => {
 }, 30000);
 
 // =========================================================
-// üñ• –ì–†–ê–§–ò–ß–ï–°–ö–ò–ô –ò–ù–¢–ï–†–§–ï–ô–°
+// ?? ß§ß≤ß°ß∂ß™ßπß¶ß≥ß¨ß™ß´ ß™ßØß¥ß¶ß≤ß∂ß¶ß´ß≥ ß±ßµß≠ßæß¥ß° (ß¢ß¶ß© ß¢ß≠ß∞ß¨ß∞ß£ ß∞ßπß¶ß≤ß¶ß•ß™)
 // =========================================================
 const GUI_HTML = `
 <!DOCTYPE html>
@@ -762,7 +465,7 @@ const GUI_HTML = `
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>–ê–≥–µ–Ω—Ç –î–µ–¥–∞ –ü–∏—Ü—Ü–∞</title>
+  <title>ß°ß‘ß÷ßﬂß‰ ß•ß÷ß’ß— ß±ß⁄ßËßËß—</title>
   <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -787,9 +490,7 @@ const GUI_HTML = `
     .btn-gold:hover { background: #fde047; }
     .console-panel { flex-grow: 1; display: flex; flex-direction: column; padding: 16px 20px; min-height: 0; }
     .console-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 16px; font-weight: 800; color: #facc15; }
-    .btn-group { display: flex; gap: 8px; }
     .btn-small { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: white; padding: 4px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .btn-red { color: #f87171; border-color: rgba(248,113,113,0.3); }
     #console-box { flex-grow: 1; background: #000000; border-radius: 12px; padding: 14px; font-family: 'Consolas', monospace; font-size: 13px; line-height: 1.5; overflow-y: auto; }
     .log-line { margin-bottom: 2px; } .log-info { color: #4ade80; } .log-error { color: #f87171; } .log-time { color: #94a3b8; margin-right: 8px; }
   </style>
@@ -798,51 +499,45 @@ const GUI_HTML = `
   
   <div class="glass header">
     <div class="brand">
-      <div class="logo">–î–ü</div>
+      <div class="logo">ß•ß±</div>
       <div>
-        <div class="title">–ü–∞–Ω–µ–ª—å –õ–æ–∫–∞–ª—å–Ω–æ–≥–æ –ê–≥–µ–Ω—Ç–∞</div>
-        <div style="font-size:12px; color:#a7f3d0;">–°–µ—Ä–≤–∏—Å–Ω—ã–π —É–∑–µ–ª (–ê–≤—Ç–æ–Ω–æ–º–Ω–∞—è –±–∞–∑–∞ + 5 –¢–µ—Ä–º–∏–Ω–∞–ª–æ–≤)</div>
+        <div class="title">ß±ß—ßﬂß÷ß›ßÓ ßµßŸß›ß— "ß•ß÷ß’ß— ß±ß⁄ßËßËß—"</div>
+        <div style="font-size:12px; color:#a7f3d0;">ß±ß‚ßÒßﬁß‡ß÷ ßÂß·ß‚ß—ß”ß›ß÷ßﬂß⁄ß÷ ß‡ß“ß‡ß‚ßÂß’ß‡ß”ß—ßﬂß⁄ß÷ßﬁ (ß≤ß÷ßÿß⁄ßﬁ ß“ß÷ßŸ ß‡ßÈß÷ß‚ß÷ß’ß÷ß€)</div>
       </div>
     </div>
     <div class="status-group">
-      <div class="badge"><span id="cloud-indicator" class="dot dot-red pulse"></span><span>–û–±–ª–∞–∫–æ</span></div>
-      <div class="badge"><span id="time-indicator" class="dot dot-yellow pulse"></span><span id="time-text">–ú–°–ö: –ü—Ä–æ–≤–µ—Ä–∫–∞...</span></div>
-      <div class="badge"><span id="shift-indicator" class="dot dot-yellow pulse"></span><span id="shift-text">–°–º–µ–Ω–∞: –ü—Ä–æ–≤–µ—Ä–∫–∞...</span></div>
-      <div class="badge"><span class="dot dot-yellow"></span><span id="queue-text">–û—á–µ—Ä–µ–¥—å: 0 —à—Ç.</span></div>
-      <div class="badge"><span class="dot dot-blue"></span><span>–ê–¢–û–õ: COM3</span></div>
+      <div class="badge"><span id="cloud-indicator" class="dot dot-red pulse"></span><span>ß∞ß“ß›ß—ß‹ß‡</span></div>
+      <div class="badge"><span id="shift-indicator" class="dot dot-yellow pulse"></span><span id="shift-text">ß≥ßﬁß÷ßﬂß—: ß±ß‚ß‡ß”ß÷ß‚ß‹ß—...</span></div>
+      <div class="badge"><span class="dot dot-blue"></span><span>ß°ß¥ß∞ß≠: ${ATOL_COM_PORT}</span></div>
     </div>
   </div>
 
   <div class="controls-grid">
     <div class="glass card">
-      <div class="card-icon">üí≥</div>
-      <div class="card-title">–°–≤–µ—Ä–∫–∞ –ò—Ç–æ–≥–æ–≤ –°–±–µ—Ä–±–∞–Ω–∫–∞</div>
-      <div class="card-desc">–ó–∞–∫—Ä—ã—Ç—å —Å–º–µ–Ω—É –Ω–∞ –ª—é–±–æ–º –∏–∑ 5 –ø–æ–¥–∫–ª—é—á–µ–Ω–Ω—ã—Ö –ø–∏–Ω-–ø–∞–¥–æ–≤:</div>
+      <div class="card-icon">??</div>
+      <div class="card-title">ß≥ß”ß÷ß‚ß‹ß— ß™ß‰ß‡ß‘ß‡ß” ß≥ß“ß÷ß‚ß“ß—ßﬂß‹ß—</div>
+      <div class="card-desc">ß©ß—ß‹ß‚ßÌß‰ßÓ ß„ßﬁß÷ßﬂßÂ ßﬂß— ß·ß›ß—ß‰ß◊ßÿßﬂß‡ßﬁ ß‰ß÷ß‚ßﬁß⁄ßﬂß—ß›ß÷:</div>
       <div class="terminal-buttons">
-        <button onclick="socket.emit('trigger_sber', '1')" class="btn-gold">–¢–µ—Ä–º. 1 [F1]</button>
-        <button onclick="socket.emit('trigger_sber', '2')" class="btn-gold">–¢–µ—Ä–º. 2 [F2]</button>
-        <button onclick="socket.emit('trigger_sber', '3')" class="btn-gold">–¢–µ—Ä–º. 3 [F3]</button>
-        <button onclick="socket.emit('trigger_sber', '4')" class="btn-gold">–¢–µ—Ä–º. 4 [F4]</button>
-        <button onclick="socket.emit('trigger_sber', '5')" class="btn-gold">–¢–µ—Ä–º. 5 [F5]</button>
+        <button onclick="socket.emit('trigger_sber', '1')" class="btn-gold">ß¥ß÷ß‚ßﬁ. 1 [F1]</button>
+        <button onclick="socket.emit('trigger_sber', '2')" class="btn-gold">ß¥ß÷ß‚ßﬁ. 2 [F2]</button>
+        <button onclick="socket.emit('trigger_sber', '3')" class="btn-gold">ß¥ß÷ß‚ßﬁ. 3 [F3]</button>
+        <button onclick="socket.emit('trigger_sber', '4')" class="btn-gold">ß¥ß÷ß‚ßﬁ. 4 [F4]</button>
+        <button onclick="socket.emit('trigger_sber', '5')" class="btn-gold">ß¥ß÷ß‚ßﬁ. 5 [F5]</button>
       </div>
     </div>
 
     <div class="glass card" style="cursor:pointer;" onclick="socket.emit('trigger_atol')">
-      <div class="card-icon">üñ®</div>
-      <div class="card-title">–¢–µ—Å—Ç–æ–≤—ã–π –ß–µ–∫ [A]</div>
-      <div class="card-desc">–ü—Ä–æ–≤–µ—Ä–∏—Ç—å —Å–≤—è–∑—å —Å –ê–¢–û–õ</div>
-      <button class="btn-gold" style="width: 100%; padding: 10px;">–ù–∞–ø–µ—á–∞—Ç–∞—Ç—å —á–µ–∫</button>
+      <div class="card-icon">??</div>
+      <div class="card-title">ß¥ß÷ß„ß‰ß‡ß”ßÌß€ ßπß÷ß‹ [A]</div>
+      <div class="card-desc">ß±ß‚ß‡ß”ß÷ß‚ß⁄ß‰ßÓ ß·ß‚ßÒßﬁßÂß ß·ß÷ßÈß—ß‰ßÓ ß°ß¥ß∞ß≠</div>
+      <button class="btn-gold" style="width: 100%; padding: 10px;">ßØß—ß·ß÷ßÈß—ß‰ß—ß‰ßÓ ßÈß÷ß‹</button>
     </div>
   </div>
 
   <div class="glass console-panel">
     <div class="console-header">
-      <span>üñ• –ö–æ–Ω—Å–æ–ª—å –õ–æ–≥–æ–≤</span>
-      <div class="btn-group">
-        <button onclick="socket.emit('retry_stuck')" class="btn-small" style="color:#facc15; border-color:rgba(250,204,21,0.3);">üîÑ –ü–æ–≤—Ç–æ—Ä–∏—Ç—å –æ—à–∏–±–∫–∏ [S]</button>
-        <button onclick="socket.emit('clear_queue')" class="btn-small btn-red">üóë –°–±—Ä–æ—Å–∏—Ç—å –æ—á–µ—Ä–µ–¥—å</button>
-        <button onclick="document.getElementById('console-box').innerHTML=''" class="btn-small">–û—á–∏—Å—Ç–∏—Ç—å –ª–æ–≥</button>
-      </div>
+      <span>?? ß¨ß‡ßﬂß„ß‡ß›ßÓ ß„ß‡ß“ßÌß‰ß⁄ß€ ß‹ß—ß„ß„ßÌ</span>
+      <button onclick="document.getElementById('console-box').innerHTML=''" class="btn-small">ß∞ßÈß⁄ß„ß‰ß⁄ß‰ßÓ ß›ß‡ß‘</button>
     </div>
     <div id="console-box"></div>
   </div>
@@ -853,9 +548,6 @@ const GUI_HTML = `
     const cloudIndicator = document.getElementById('cloud-indicator');
     const shiftIndicator = document.getElementById('shift-indicator');
     const shiftText = document.getElementById('shift-text');
-    const timeIndicator = document.getElementById('time-indicator');
-    const timeText = document.getElementById('time-text');
-    const queueText = document.getElementById('queue-text');
 
     socket.on('agent_log', (d) => {
       const el = document.createElement('div'); el.className = 'log-line';
@@ -864,12 +556,9 @@ const GUI_HTML = `
     });
 
     socket.on('cloud_status', c => document.getElementById('cloud-indicator').className = 'dot ' + (c?'dot-green':'dot-red pulse'));
-    socket.on('shift_status', d => { document.getElementById('shift-text').innerText = '–°–º–µ–Ω–∞: ' + d.text; document.getElementById('shift-indicator').className = 'dot ' + d.dotColor; });
-    socket.on('time_status', d => { document.getElementById('time-text').innerText = d.text; document.getElementById('time-indicator').className = 'dot ' + d.dotColor; });
-    socket.on('queue_status', d => {
-      let text = '–û—á–µ—Ä–µ–¥—å: ' + d.pending + ' —à—Ç.';
-      if (d.stuck > 0) text += ' (–û—à–∏–±–æ–∫: ' + d.stuck + ')';
-      document.getElementById('queue-text').innerText = text;
+    socket.on('shift_status', d => { 
+      document.getElementById('shift-text').innerText = 'ß≥ßﬁß÷ßﬂß—: ' + d.text; 
+      document.getElementById('shift-indicator').className = 'dot ' + d.dotColor; 
     });
   </script>
 </body>
@@ -877,35 +566,31 @@ const GUI_HTML = `
 `;
 
 app.get('/', (req, res) => res.send(GUI_HTML));
+
 localIo.on('connection', (socket) => {
   socket.emit('cloud_status', cloudSocket.connected);
   socket.emit('shift_status', currentShiftStatus);
-  socket.emit('time_status', currentTimeStatus);
-  receiptQueue.notifyQueueLength();
   
-  socket.on('trigger_sber', (kioskId) => sberManager.enqueueSettlement(kioskId, () => {}));
+  socket.on('trigger_sber', (kioskId) => executeDirectSettlement(kioskId, () => {}));
   socket.on('trigger_atol', () => printTestCheck());
-  socket.on('clear_queue', () => { receiptQueue.clearQueue(); setTimeout(queueShiftStatusCheck, 1000); });
-  socket.on('retry_stuck', () => receiptQueue.retryStuck());
 });
 
 httpServer.listen(LOCAL_GUI_PORT, () => {
-  console.log(`üé® [GUI] –ì—Ä–∞—Ñ–∏—á–µ—Å–∫–∞—è –ø–∞–Ω–µ–ª—å: http://localhost:${LOCAL_GUI_PORT}`);
+  console.log(`?? [GUI] ß§ß‚ß—ßÊß⁄ßÈß÷ß„ß‹ß—ßÒ ß·ß—ßﬂß÷ß›ßÓ: http://localhost:${LOCAL_GUI_PORT}`);
   try { exec(`start http://localhost:${LOCAL_GUI_PORT}`); } catch(e) {}
 });
 
-// –ì–æ—Ä—è—á–∏–µ –∫–ª–∞–≤–∏—à–∏ (F1..F5, A, S)
+// ß§ß‡ß‚ßÒßÈß⁄ß÷ ß‹ß›ß—ß”ß⁄ßÍß⁄ (F1..F5, A)
 readline.emitKeypressEvents(process.stdin);
 if (process.stdin.isTTY) process.stdin.setRawMode(true);
 process.stdin.on('keypress', (str, key) => {
   if (!key) return;
   if (key.ctrl && key.name === 'c') process.exit();
   
-  if (key.name === 'space' || key.name === 'f1') sberManager.enqueueSettlement('1', () => {});
-  if (key.name === 'f2' || str === '2') sberManager.enqueueSettlement('2', () => {});
-  if (key.name === 'f3' || str === '3') sberManager.enqueueSettlement('3', () => {});
-  if (key.name === 'f4' || str === '4') sberManager.enqueueSettlement('4', () => {});
-  if (key.name === 'f5' || str === '5') sberManager.enqueueSettlement('5', () => {});
+  if (key.name === 'f1') executeDirectSettlement('1', () => {});
+  if (key.name === 'f2') executeDirectSettlement('2', () => {});
+  if (key.name === 'f3') executeDirectSettlement('3', () => {});
+  if (key.name === 'f4') executeDirectSettlement('4', () => {});
+  if (key.name === 'f5') executeDirectSettlement('5', () => {});
   if (key.name === 'a') printTestCheck();
-  if (key.name === 's') receiptQueue.retryStuck();
 });
