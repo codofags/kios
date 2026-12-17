@@ -6,6 +6,7 @@ import BoardApp from './BoardApp.jsx';
 import AdminApp from './AdminApp.jsx';
 import DeliveryApp from './DeliveryApp.jsx'; // 💡 Подключили доставку
 import './index.css';
+import KitchenZonesApp from './KitchenZonesApp';
 
 // ============================================================================
 // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ОШИБОК
@@ -154,9 +155,11 @@ function Main() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+  (typeof window !== 'undefined' && window.location.pathname.includes('/zones'))
+    ? <KitchenZonesApp />
+    : (<React.StrictMode>
     <ErrorBoundary>
       <Main />
     </ErrorBoundary>
-  </React.StrictMode>
+  </React.StrictMode>)
 );

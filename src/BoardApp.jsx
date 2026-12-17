@@ -5,7 +5,7 @@
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 
-const SERVER_URL = 'https://quok.art';
+const SERVER_URL = (typeof window !== 'undefined' && window.location.protocol.startsWith('http') && window.location.port !== '5173' ? window.location.origin : 'http://localhost:3000');
 const BASE_PATH = '/pizza';
 
 const socket = io(SERVER_URL, {

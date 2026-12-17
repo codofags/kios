@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import useKioskLogic from './useKioskLogic';
+import KioskNumberBadge from './KioskNumberBadge';
 
 const C = { 
   primary: '#1E5343', primaryDark: '#123024', primaryLight: '#FAF6E8', bg: '#123024', bg2: '#1A473A',           
@@ -639,6 +640,7 @@ export default function App() {
 
   return (
     <div className="h-screen w-full relative overflow-hidden font-sans select-none bg-[#123024]">
+      <KioskNumberBadge kioskId={kiosk.kioskId} />
       {screen(kiosk.step)}
     </div>
   );
